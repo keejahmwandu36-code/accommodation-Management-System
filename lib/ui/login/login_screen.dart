@@ -44,123 +44,198 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? const Color(0xFF0A1220) : const Color(0xFFF3F5F9);
+
     return Scaffold(
-      backgroundColor: AppTheme.primaryBlue,
+      backgroundColor: bg,
       body: Stack(
         children: [
-          // Background gradient
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF0D47A1), Color(0xFF1976D2), Color(0xFF42A5F5)],
-              ),
-            ),
-          ),
-          // Theme toggle top-right
           Positioned(
-            top: 16,
-            right: 16,
+            top: 12,
+            right: 12,
             child: IconButton(
-              tooltip: isDark ? 'Switch to Light' : 'Switch to Dark',
-              icon: Icon(
-                isDark ? Icons.light_mode : Icons.dark_mode,
-                color: Colors.white,
-              ),
+              tooltip: isDark ? 'Light mode' : 'Dark mode',
+              icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
               onPressed: () => ref.read(themeModeProvider.notifier).toggle(),
             ),
           ),
           Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
+              constraints: const BoxConstraints(maxWidth: 960, maxHeight: 560),
               child: Card(
-                margin: const EdgeInsets.all(24),
-                elevation: 8,
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Form(
-                    key: _form,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Center(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: Image.asset(
-                              'assets/images/logo.png',
-                              height: 96,
+                elevation: 0,
+                clipBehavior: Clip.antiAlias,
+                child: Row(
+                  children: [
+                    // Left: brand panel
+                    Expanded(
+                      flex: 5,
+                      child: Container(
+                        color: AppTheme.navy,
+                        padding: const EdgeInsets.all(40),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
                               width: 96,
-                              fit: BoxFit.contain,
+                              height: 96,
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.asset(
+                                  'assets/images/logo.png',
+                                  fit: BoxFit.contain,
+                                  cacheWidth: 192,
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: 28),
+                            const Text(
+                              'School Accommodation\nManagement System',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w800,
+                                height: 1.2,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            const Text(
+                              'Information and Communications University',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 36),
+                            _bullet(Icons.verified_user_outlined,
+                                'Secure administrator access'),
+                            _bullet(Icons.home_work_outlined,
+                                'Houses, rooms and allocations'),
+                            _bullet(Icons.payments_outlined,
+                                'Payments, periods and reports'),
+                          ],
                         ),
-                        const SizedBox(height: 16),
-                        const Text(
-                          'School Accommodation',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.bold),
-                        ),
-                        const Text(
-                          'Information and Communications University',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.black54, fontSize: 12),
-                        ),
-                        const SizedBox(height: 24),
-                        TextFormField(
-                          controller: _user,
-                          decoration: const InputDecoration(
-                            labelText: 'Username',
-                            prefixIcon: Icon(Icons.person_outline),
-                          ),
-                          validator: (v) => (v == null || v.trim().isEmpty)
-                              ? 'Enter username'
-                              : null,
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _pass,
-                          obscureText: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Password',
-                            prefixIcon: Icon(Icons.lock_outline),
-                          ),
-                          validator: (v) =>
-                              (v == null || v.isEmpty) ? 'Enter password' : null,
-                          onFieldSubmitted: (_) => _submit(),
-                        ),
-                        if (_error != null) ...[
-                          const SizedBox(height: 12),
-                          Text(_error!,
-                              style: const TextStyle(color: Colors.red)),
-                        ],
-                        const SizedBox(height: 20),
-                        FilledButton.icon(
-                          onPressed: _busy ? null : _submit,
-                          icon: _busy
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: Colors.white))
-                              : const Icon(Icons.login),
-                          label: Text(_busy ? 'Signing in…' : 'Sign in'),
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'Default: admin / admin123',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.black45, fontSize: 12),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    // Right: login form
+                    Expanded(
+                      flex: 6,
+                      child: Padding(
+                        padding: const EdgeInsets.all(40),
+                        child: Form(
+                          key: _form,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text('Sign in',
+                                  style:
+                                      Theme.of(context).textTheme.headlineMedium),
+                              const SizedBox(height: 6),
+                              const Text(
+                                'Use your administrator credentials to continue.',
+                                style: TextStyle(fontSize: 13),
+                              ),
+                              const SizedBox(height: 28),
+                              TextFormField(
+                                controller: _user,
+                                decoration: const InputDecoration(
+                                  labelText: 'Username',
+                                  prefixIcon: Icon(Icons.person_outline),
+                                ),
+                                validator: (v) =>
+                                    (v == null || v.trim().isEmpty)
+                                        ? 'Enter username'
+                                        : null,
+                              ),
+                              const SizedBox(height: 14),
+                              TextFormField(
+                                controller: _pass,
+                                obscureText: true,
+                                decoration: const InputDecoration(
+                                  labelText: 'Password',
+                                  prefixIcon: Icon(Icons.lock_outline),
+                                ),
+                                validator: (v) => (v == null || v.isEmpty)
+                                    ? 'Enter password'
+                                    : null,
+                                onFieldSubmitted: (_) => _submit(),
+                              ),
+                              if (_error != null) ...[
+                                const SizedBox(height: 14),
+                                Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.notPaidBg,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(Icons.error_outline,
+                                          color: AppTheme.notPaid, size: 18),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(_error!,
+                                            style: const TextStyle(
+                                                color: AppTheme.notPaid,
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w600)),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 24),
+                              FilledButton.icon(
+                                onPressed: _busy ? null : _submit,
+                                icon: _busy
+                                    ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white))
+                                    : const Icon(Icons.login),
+                                label:
+                                    Text(_busy ? 'Signing in…' : 'Sign in'),
+                              ),
+                              const SizedBox(height: 14),
+                              const Text(
+                                'Default credentials: admin / admin123',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bullet(IconData icon, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          Icon(icon, color: Colors.white70, size: 18),
+          const SizedBox(width: 10),
+          Text(text,
+              style: const TextStyle(color: Colors.white70, fontSize: 13)),
         ],
       ),
     );

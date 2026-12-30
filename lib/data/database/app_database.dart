@@ -15,13 +15,29 @@ class AppDatabase {
   Future<void> open() async {
     if (_db != null) return;
     final dir = await getApplicationSupportDirectory();
+    if (!dir.existsSync()) dir.createSync(recursive: true);
     final path = p.join(dir.path, 'school_accommodation.db');
+
     _db = await databaseFactory.openDatabase(
       path,
       options: OpenDatabaseOptions(
         version: 1,
-        onConfigure: (db) async => db.execute('PRAGMA foreign_keys = ON'),
-        onCreate: (db, v) => Migrations.onCreate(db),
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+          await db.execute('PRAGMA journal_mode = WAL');
+          await db.execute('PRAGMA synchronous = NORMAL');
+          await db.execute('PRAGMA temp_store = MEMORY');
+          await db.execute('PRAGMA cache_size = -20000');
+          await db.execute('PRAGMA mmap_size = 134217728');
+        },
+        onCreate: (db, v) async {
+          await Migrations.onCreate(db);
+        },
+        onOpen: (db) async {
+          await Migrations.ensureIndexes(db);
+          await Migrations.ensureGenderSchema(db);
+          await Migrations.ensurePaymentSeasonSchema(db);
+        },
       ),
     );
   }

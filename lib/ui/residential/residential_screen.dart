@@ -280,7 +280,7 @@ class _PeriodCard extends ConsumerWidget {
   }
 
   Future<void> _addParticipant(BuildContext context, WidgetRef ref) async {
-    final students = await ref.read(studentsProvider.future);
+    final students = await ref.read(activeStudentsAllProvider.future);
     if (!context.mounted) return;
 
     int? studentId;

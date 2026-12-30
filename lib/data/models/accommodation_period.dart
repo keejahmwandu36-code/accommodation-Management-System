@@ -4,6 +4,7 @@ class AccommodationPeriod {
   final String startDate;
   final String endDate;
   final String status; // DRAFT | ACTIVE | CLOSED
+  final String? closedAt;
 
   const AccommodationPeriod({
     required this.id,
@@ -11,6 +12,7 @@ class AccommodationPeriod {
     required this.startDate,
     required this.endDate,
     required this.status,
+    this.closedAt,
   });
 
   bool get isDraft => status == 'DRAFT';
@@ -24,5 +26,6 @@ class AccommodationPeriod {
         startDate: m['start_date'] as String,
         endDate: m['end_date'] as String,
         status: m['status'] as String,
+        closedAt: m['closed_at'] as String?,
       );
 }

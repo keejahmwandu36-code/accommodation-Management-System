@@ -2,7 +2,7 @@ class Student {
   final int id;
   final String studentId;
   final String fullName;
-  final String? gender;
+  final String? gender; // 'MALE' | 'FEMALE' | null
   final String? phone;
   final String category; // FULL_TIME | DISTANCE
   final String registrationDate;
@@ -38,4 +38,14 @@ class Student {
 
   String get accommodationLabel =>
       accommodationStatus == 'ACCOMMODATED' ? 'Accommodated' : 'Not accommodated';
+
+  String get genderLabel {
+    if (gender == 'MALE') return 'Male';
+    if (gender == 'FEMALE') return 'Female';
+    return 'Not recorded';
+  }
+
+  bool get isMale => gender == 'MALE';
+  bool get isFemale => gender == 'FEMALE';
+  bool get isClassified => gender != null;
 }

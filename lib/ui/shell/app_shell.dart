@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../state/auth_provider.dart';
 import '../../state/house_provider.dart';
 import '../../state/theme_provider.dart';
@@ -27,27 +28,25 @@ class _AppShellState extends ConsumerState<AppShell> {
   int _index = 0;
 
   static const _sections = <_Section>[
-    _Section('Dashboard', Icons.dashboard_outlined),
+    _Section('Dashboard', Icons.space_dashboard_outlined),
     _Section('Houses', Icons.home_work_outlined),
     _Section('Rooms', Icons.meeting_room_outlined),
-    _Section('Students', Icons.people_outline),
+    _Section('Students', Icons.groups_outlined),
     _Section('Room Allocation', Icons.assignment_ind_outlined),
     _Section('Three-Month Payments', Icons.event_repeat_outlined),
     _Section('Residential Management', Icons.hotel_outlined),
     _Section('Daily Accommodation', Icons.today_outlined),
     _Section('Payment Management', Icons.payments_outlined),
-    _Section('Reports', Icons.bar_chart_outlined),
+    _Section('Reports', Icons.insert_chart_outlined),
     _Section('Settings', Icons.settings_outlined),
   ];
-
-  static const _sidebarColor = Color(0xFF0A2342);
-  static const _sidebarSelected = Color(0xFF1976D2);
 
   @override
   Widget build(BuildContext context) {
     final admin = ref.watch(authProvider).admin;
     final themeMode = ref.watch(themeModeProvider);
     final isDark = themeMode == ThemeMode.dark;
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
     ref.listen<int?>(openRoomsForHouseProvider, (_, next) {
       if (next != null) setState(() => _index = 2);
@@ -56,139 +55,281 @@ class _AppShellState extends ConsumerState<AppShell> {
     return Scaffold(
       body: Row(
         children: [
-          // Blue sidebar
+          // ---- Sidebar ----
           Container(
-            width: 240,
-            color: _sidebarColor,
+            width: 260,
+            color: AppTheme.navy,
             child: Column(
               children: [
-                const SizedBox(height: 20),
-                Container(
-                  width: 72,
-                  height: 72,
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.asset(
+                            'assets/images/logo.png',
+                            fit: BoxFit.contain,
+                            cacheWidth: 96,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Accommodation',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                height: 1.2,
+                              ),
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              'ICU Administration',
+                              style: TextStyle(
+                                color: Colors.white60,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.asset(
-                      'assets/images/logo.png',
-                      fit: BoxFit.contain,
-                    ),
-                  ),
                 ),
-                const SizedBox(height: 10),
-                const Text(
-                  'School Accommodation',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13),
-                ),
-                const SizedBox(height: 2),
-                const Text(
-                  'ICU',
-                  style: TextStyle(color: Colors.white60, fontSize: 11),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  admin?.fullName ?? '',
-                  style: const TextStyle(color: Colors.white70, fontSize: 11),
-                ),
-                const Divider(color: Colors.white24),
+                const Divider(color: Colors.white12, height: 1),
                 Expanded(
                   child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 10),
                     itemCount: _sections.length,
                     itemBuilder: (_, i) {
                       final s = _sections[i];
                       final selected = i == _index;
                       return Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.only(bottom: 2),
                         child: Material(
                           color: selected
-                              ? _sidebarSelected
+                              ? AppTheme.blue
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(8),
-                          child: ListTile(
-                            dense: true,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8)),
-                            leading: Icon(s.icon,
-                                color: selected
-                                    ? Colors.white
-                                    : Colors.white70,
-                                size: 20),
-                            title: Text(s.label,
-                                style: TextStyle(
+                          borderRadius: BorderRadius.circular(9),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(9),
+                            hoverColor: Colors.white10,
+                            onTap: () => setState(() => _index = i),
+                            child: Container(
+                              height: 44,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    s.icon,
+                                    size: 20,
                                     color: selected
                                         ? Colors.white
                                         : Colors.white70,
-                                    fontWeight: selected
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
-                                    fontSize: 13)),
-                            onTap: () => setState(() => _index = i),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      s.label,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: selected
+                                            ? Colors.white
+                                            : Colors.white70,
+                                        fontSize: 13,
+                                        fontWeight: selected
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       );
                     },
                   ),
                 ),
-                const Divider(color: Colors.white24),
+                const Divider(color: Colors.white12, height: 1),
+                // Admin info
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 16,
+                        backgroundColor: AppTheme.blue,
+                        child: Text(
+                          (admin?.username ?? 'A')
+                              .substring(0, 1)
+                              .toUpperCase(),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              admin?.username ?? '',
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              admin?.role ?? '',
+                              style: const TextStyle(
+                                  color: Colors.white54, fontSize: 11),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 // Theme toggle
-                ListTile(
-                  dense: true,
-                  leading: Icon(
-                    isDark ? Icons.light_mode : Icons.dark_mode,
-                    color: Colors.white70,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(9),
+                    hoverColor: Colors.white10,
+                    onTap: () =>
+                        ref.read(themeModeProvider.notifier).toggle(),
+                    child: Container(
+                      height: 40,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        children: [
+                          Icon(
+                            isDark ? Icons.light_mode : Icons.dark_mode,
+                            color: Colors.white70,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            isDark ? 'Light mode' : 'Dark mode',
+                            style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  title: Text(
-                    isDark ? 'Light mode' : 'Dark mode',
-                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                ),
+                // Logout
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 2, 10, 14),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(9),
+                    hoverColor: Colors.white10,
+                    onTap: () => ref.read(authProvider.notifier).logout(),
+                    child: Container(
+                      height: 40,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.logout, color: Colors.white70, size: 18),
+                          SizedBox(width: 12),
+                          Text(
+                            'Logout',
+                            style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  onTap: () => ref.read(themeModeProvider.notifier).toggle(),
                 ),
-                ListTile(
-                  dense: true,
-                  leading: const Icon(Icons.logout, color: Colors.white70),
-                  title: const Text('Logout',
-                      style: TextStyle(color: Colors.white70, fontSize: 13)),
-                  onTap: () => ref.read(authProvider.notifier).logout(),
-                ),
-                const SizedBox(height: 8),
               ],
             ),
           ),
-          // Main content
+
+          // ---- Content ----
           Expanded(
             child: Column(
               children: [
                 Container(
-                  height: 56,
-                  color: Theme.of(context).appBarTheme.backgroundColor,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  height: 64,
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  decoration: BoxDecoration(
+                    color: isDarkTheme
+                        ? const Color(0xFF111C2E)
+                        : Colors.white,
+                    border: Border(
+                      bottom: BorderSide(
+                        color: isDarkTheme
+                            ? const Color(0xFF22324A)
+                            : AppTheme.border,
+                      ),
+                    ),
+                  ),
                   child: Row(
                     children: [
-                      Text(_sections[_index].label,
-                          style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white)),
+                      Text(
+                        _sections[_index].label,
+                        style: const TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w700),
+                      ),
                       const Spacer(),
-                      Text('Signed in as ${admin?.username ?? ''}',
-                          style: const TextStyle(color: Colors.white70)),
-                      const SizedBox(width: 12),
-                      IconButton(
-                        tooltip: isDark ? 'Light mode' : 'Dark mode',
-                        icon: Icon(
-                          isDark ? Icons.light_mode : Icons.dark_mode,
-                          color: Colors.white,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: isDarkTheme
+                              ? const Color(0xFF16243A)
+                              : AppTheme.blueSoft,
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                        onPressed: () =>
-                            ref.read(themeModeProvider.notifier).toggle(),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.person_outline,
+                                size: 16,
+                                color: isDarkTheme
+                                    ? const Color(0xFF60A5FA)
+                                    : AppTheme.blue),
+                            const SizedBox(width: 6),
+                            Text(
+                              admin?.fullName ?? '',
+                              style: TextStyle(
+                                color: isDarkTheme
+                                    ? const Color(0xFF60A5FA)
+                                    : AppTheme.blue,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

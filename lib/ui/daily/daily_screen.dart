@@ -106,7 +106,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final students = ref.watch(studentsProvider);
+    final students = ref.watch(activeStudentsAllProvider);
     final allRooms = ref.watch(allRoomsProvider);
     final stays = ref.watch(dailyStaysProvider);
 
