@@ -18,3 +18,18 @@ final recentActivityProvider =
     FutureProvider.autoDispose<List<ActivityRow>>((ref) async {
   return ref.watch(dashboardRepositoryProvider).recentActivity(limit: 10);
 });
+
+final housesOverviewProvider =
+    FutureProvider.autoDispose<List<HouseOverview>>((ref) async {
+  return ref.watch(dashboardRepositoryProvider).housesOverview();
+});
+
+final roomAlertsProvider =
+    FutureProvider.autoDispose<List<RoomAlert>>((ref) async {
+  return ref.watch(dashboardRepositoryProvider).roomAlerts(limit: 12);
+});
+
+final paymentTrendsProvider =
+    FutureProvider.autoDispose<List<SeasonTrend>>((ref) async {
+  return ref.watch(dashboardRepositoryProvider).paymentTrends(limit: 6);
+});

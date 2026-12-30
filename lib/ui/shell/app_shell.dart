@@ -16,6 +16,7 @@ import '../residential/residential_screen.dart';
 import '../rooms/rooms_screen.dart';
 import '../settings/settings_screen.dart';
 import '../students/students_screen.dart';
+import '../../state/navigation_provider.dart';
 
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
@@ -25,7 +26,7 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
-  int _index = 0;
+  // _index driven by shellIndexProvider
 
   static const _sections = <_Section>[
     _Section('Dashboard', Icons.space_dashboard_outlined),
@@ -49,7 +50,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
     ref.listen<int?>(openRoomsForHouseProvider, (_, next) {
-      if (next != null) setState(() => _index = 2);
+      if (next != null) ref.read(shellIndexProvider.notifier).state = 2;
     });
 
     return Scaffold(
@@ -119,7 +120,8 @@ class _AppShellState extends ConsumerState<AppShell> {
                     itemCount: _sections.length,
                     itemBuilder: (_, i) {
                       final s = _sections[i];
-                      final selected = i == _index;
+                      final idx = ref.watch(shellIndexProvider);
+                      final selected = i == idx;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 2),
                         child: Material(
@@ -130,7 +132,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                           child: InkWell(
                             borderRadius: BorderRadius.circular(9),
                             hoverColor: Colors.white10,
-                            onTap: () => setState(() => _index = i),
+                            onTap: () => ref.read(shellIndexProvider.notifier).state = i,
                             child: Container(
                               height: 44,
                               padding:
@@ -295,7 +297,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                   child: Row(
                     children: [
                       Text(
-                        _sections[_index].label,
+                        _sections[ref.watch(shellIndexProvider)].label,
                         style: const TextStyle(
                             fontSize: 17, fontWeight: FontWeight.w700),
                       ),
@@ -334,7 +336,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                     ],
                   ),
                 ),
-                Expanded(child: _body(_index)),
+                Expanded(child: _body(ref.watch(shellIndexProvider))),
               ],
             ),
           ),

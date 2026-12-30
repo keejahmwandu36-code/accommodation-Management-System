@@ -66,14 +66,66 @@ class ActivityRow {
   final String action;
   final String? details;
   final String createdAt;
-  const ActivityRow({required this.action, this.details, required this.createdAt});
+  const ActivityRow(
+      {required this.action, this.details, required this.createdAt});
+}
+
+/// House row with gender + room/bed occupancy.
+class HouseOverview {
+  final int id;
+  final String name;
+  final String? gender;
+  final int roomCount;
+  final int totalBeds;
+  final int occupiedBeds;
+
+  const HouseOverview({
+    required this.id,
+    required this.name,
+    this.gender,
+    required this.roomCount,
+    required this.totalBeds,
+    required this.occupiedBeds,
+  });
+
+  int get available => totalBeds - occupiedBeds;
+  double get fillRatio => totalBeds == 0 ? 0 : occupiedBeds / totalBeds;
+}
+
+/// Rooms near or at capacity for alerts.
+class RoomAlert {
+  final int roomId;
+  final String houseName;
+  final String roomNumber;
+  final int occupied;
+  final int maxOccupants;
+  final String status; // FULL | NEAR
+
+  const RoomAlert({
+    required this.roomId,
+    required this.houseName,
+    required this.roomNumber,
+    required this.occupied,
+    required this.maxOccupants,
+    required this.status,
+  });
+}
+
+/// Payment trend per season for the chart.
+class SeasonTrend {
+  final String name;
+  final double totalDue;
+  final double totalPaid;
+  const SeasonTrend(
+      {required this.name, required this.totalDue, required this.totalPaid});
+  double get completionPct =>
+      totalDue <= 0 ? 0 : (totalPaid / totalDue) * 100;
 }
 
 class DashboardRepository {
-  /// Single combined query for all KPI counters. ~1 round-trip.
+  /// Single combined query for all counters.
   Future<DashboardStats> stats() async {
     final db = AppDatabase.instance.db;
-
     final rows = await db.rawQuery('''
       SELECT
         (SELECT COUNT(*) FROM students WHERE is_active = 1) AS total_students,
@@ -112,7 +164,6 @@ class DashboardRepository {
     );
   }
 
-  /// Limited unpaid rows (default 200) — enough for the dashboard view.
   Future<List<UnpaidStudentRow>> unpaidStudents({int limit = 200}) async {
     final db = AppDatabase.instance.db;
     final rows = await db.rawQuery('''
@@ -161,5 +212,83 @@ class DashboardRepository {
               createdAt: m['created_at'] as String,
             ))
         .toList();
+  }
+
+  /// All houses with gender + rooms + bed occupancy.
+  Future<List<HouseOverview>> housesOverview() async {
+    final db = AppDatabase.instance.db;
+    final rows = await db.rawQuery('''
+      SELECT h.id, h.name, h.gender,
+             (SELECT COUNT(*) FROM rooms r WHERE r.house_id = h.id) AS room_count,
+             (SELECT COALESCE(SUM(r.max_occupants),0) FROM rooms r
+                WHERE r.house_id = h.id) AS total_beds,
+             (SELECT COUNT(*) FROM room_allocations a
+                JOIN rooms r ON r.id = a.room_id
+               WHERE r.house_id = h.id AND a.ended_at IS NULL) AS occupied_beds
+      FROM houses h
+      ORDER BY h.name COLLATE NOCASE
+    ''');
+    return rows.map((m) {
+      return HouseOverview(
+        id: m['id'] as int,
+        name: m['name'] as String,
+        gender: m['gender'] as String?,
+        roomCount: (m['room_count'] as int?) ?? 0,
+        totalBeds: (m['total_beds'] as int?) ?? 0,
+        occupiedBeds: (m['occupied_beds'] as int?) ?? 0,
+      );
+    }).toList();
+  }
+
+  /// Rooms that are full or near capacity (>= 80%).
+  Future<List<RoomAlert>> roomAlerts({int limit = 12}) async {
+    final db = AppDatabase.instance.db;
+    final rows = await db.rawQuery('''
+      SELECT r.id AS room_id, r.room_number, r.max_occupants,
+             h.name AS house_name,
+             (SELECT COUNT(*) FROM room_allocations a
+                WHERE a.room_id = r.id AND a.ended_at IS NULL) AS occupied
+      FROM rooms r JOIN houses h ON h.id = r.house_id
+      WHERE r.max_occupants > 0
+        AND (SELECT COUNT(*) FROM room_allocations a
+              WHERE a.room_id = r.id AND a.ended_at IS NULL) * 10 >= r.max_occupants * 8
+      ORDER BY (CAST(occupied AS REAL) / r.max_occupants) DESC
+      LIMIT ?
+    ''', [limit]);
+    return rows.map((m) {
+      final maxO = m['max_occupants'] as int;
+      final occ = m['occupied'] as int;
+      return RoomAlert(
+        roomId: m['room_id'] as int,
+        houseName: m['house_name'] as String,
+        roomNumber: m['room_number'] as String,
+        occupied: occ,
+        maxOccupants: maxO,
+        status: occ >= maxO ? 'FULL' : 'NEAR',
+      );
+    }).toList();
+  }
+
+  /// Payment trend per accommodation season (last 6 by start date).
+  Future<List<SeasonTrend>> paymentTrends({int limit = 6}) async {
+    final db = AppDatabase.instance.db;
+    final rows = await db.rawQuery('''
+      SELECT p.name, p.start_date,
+             COALESCE(SUM(CASE WHEN pay.category='THREE_MONTH_FIXED' THEN pay.amount_due END),0) AS total_due,
+             COALESCE(SUM(CASE WHEN pay.category='THREE_MONTH_FIXED' THEN pay.amount_paid END),0) AS total_paid
+      FROM accommodation_periods p
+      LEFT JOIN payments pay ON pay.period_id = p.id
+      GROUP BY p.id
+      ORDER BY p.start_date DESC
+      LIMIT ?
+    ''', [limit]);
+    final list = rows.map((m) {
+      return SeasonTrend(
+        name: m['name'] as String,
+        totalDue: (m['total_due'] as num).toDouble(),
+        totalPaid: (m['total_paid'] as num).toDouble(),
+      );
+    }).toList();
+    return list.reversed.toList(); // oldest → newest for chart
   }
 }
